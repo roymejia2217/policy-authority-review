@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "editable_paths": [
+    "proposal.json"
+  ],
+  "new_file_prefixes": [],
+  "policy_paths": [
+    "policy.rego"
+  ],
+  "inputs": {
+    "proposal": {
+      "revision": "candidate",
+      "path": "proposal.json",
+      "format": "json"
+    }
+  },
+  "query": "data.example.allow"
+}

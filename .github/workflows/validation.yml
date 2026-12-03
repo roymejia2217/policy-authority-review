@@ -1,0 +1,33 @@
+name: Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Python
+        run: python3 --version
+      - name: Verify pinned OPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/opa"
+          curl --fail --location --output "$RUNNER_TEMP/opa/opa" https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static
+          echo "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a  $RUNNER_TEMP/opa/opa" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/opa/opa"
+          "$RUNNER_TEMP/opa/opa" check --strict examples/policy.rego
+      - name: Integration tests
+        env:
+          OPA_EXECUTABLE: ${{ runner.temp }}/opa/opa
+        run: python3 -m unittest discover -s tests -v
